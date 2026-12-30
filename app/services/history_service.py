@@ -17,3 +17,5 @@ def list_for_user(db: Session, user_id: int, skip: int = 0, limit: int = 10) -> 
     return list(db.scalars(stmt.offset(skip).limit(limit)))
 
 
+def get_for_user(db: Session, user_id: int, query_id: int) -> Query | None:
+    return db.scalar(select(Query).where(Query.id == query_id, Query.user_id == user_id))
