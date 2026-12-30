@@ -1,4 +1,9 @@
 services:
+  chroma:
+    image: chromadb/chroma:1.5.9
+    ports: ["8001:8000"]
+    volumes: ["chroma_data:/data"]
+
   postgres:
     image: postgres:16
     environment:
@@ -12,4 +17,5 @@ services:
       retries: 10
 
 volumes:
+  chroma_data:
   pg_data:
