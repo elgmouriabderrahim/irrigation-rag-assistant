@@ -8,6 +8,10 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me-please-use-a-long-random-secret"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
+    chroma_host: str = "localhost"
+    chroma_port: int = 8001
+    collection_name: str = "irrigation"
+    embedding_model: str = "intfloat/multilingual-e5-small"
     chunk_size: int = 1000
     chunk_overlap: int = 150
 
