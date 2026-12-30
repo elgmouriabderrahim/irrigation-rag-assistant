@@ -13,3 +13,9 @@ def get_vector_store(client=None, embeddings=None) -> Chroma:
         embedding_function=embeddings or get_embeddings(),
         collection_metadata={"hnsw:space": "cosine"},
     )
+
+
+def add_chunks(store: Chroma, chunks: list) -> int:
+    # fixed ids: running the ingestion twice does not create duplicates
+    store.add_documents(chunks, ids=[chunk.id for chunk in chunks])
+    return len(chunks)
