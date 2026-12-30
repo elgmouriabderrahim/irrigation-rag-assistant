@@ -1,4 +1,21 @@
 services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://rag:rag@postgres:5432/rag
+      CHROMA_HOST: chroma
+      CHROMA_PORT: 8000
+    volumes:
+      - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      postgres:
+        condition: service_healthy
+      chroma:
+        condition: service_started
+
   chroma:
     image: chromadb/chroma:1.5.9
     ports: ["8001:8000"]
@@ -19,3 +36,4 @@ services:
 volumes:
   chroma_data:
   pg_data:
+  hf_cache:
