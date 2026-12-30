@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -18,3 +18,11 @@ def history(
     db: Session = Depends(get_db),
 ):
     return history_service.list_for_user(db, user.id, skip, limit)
+
+
+@router.get("/{query_id}", response_model=QueryOut)
+def history_item(query_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    item = history_service.get_for_user(db, user.id, query_id)
+    if item is None:
+        raise HTTPException(404, "Question not found")
+    return item
