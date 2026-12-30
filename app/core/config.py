@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me-please-use-a-long-random-secret"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
+    chunk_size: int = 1000
+    chunk_overlap: int = 150
 
 
 settings = Settings()
