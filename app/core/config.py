@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     embedding_model: str = "intfloat/multilingual-e5-small"
     chunk_size: int = 1000
     chunk_overlap: int = 150
+    top_k: int = 4
 
 
 settings = Settings()

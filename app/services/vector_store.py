@@ -19,3 +19,7 @@ def add_chunks(store: Chroma, chunks: list) -> int:
     # fixed ids: running the ingestion twice does not create duplicates
     store.add_documents(chunks, ids=[chunk.id for chunk in chunks])
     return len(chunks)
+
+
+def get_retriever(store: Chroma):
+    return store.as_retriever(search_kwargs={"k": settings.top_k})
