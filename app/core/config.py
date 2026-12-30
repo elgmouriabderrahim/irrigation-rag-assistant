@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     chroma_port: int = 8001
     collection_name: str = "irrigation"
     embedding_model: str = "intfloat/multilingual-e5-small"
+    groq_api_key: str = ""
+    llm_model: str = "openai/gpt-oss-20b"
     chunk_size: int = 1000
     chunk_overlap: int = 150
     top_k: int = 4
