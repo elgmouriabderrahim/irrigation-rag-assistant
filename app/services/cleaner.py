@@ -9,3 +9,9 @@ def clean_text(text: str) -> str:
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\s*\n\s*", "\n", text)
     return text.strip()
+
+
+def clean_pages(pages: list[dict]) -> list[dict]:
+    """Clean every page and drop the empty ones."""
+    cleaned = [{**page, "text": clean_text(page["text"])} for page in pages]
+    return [page for page in cleaned if page["text"]]
