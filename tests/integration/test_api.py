@@ -1,4 +1,5 @@
 from app.db.models import User
+from app.services import history_service
 
 
 PASSWORD = "secret123"
@@ -36,5 +37,12 @@ def test_query_history_isolation_and_pagination(client):
     assert client.get(f"/history/{ids[0]}", headers=alice).status_code == 200
     assert client.get(f"/history/{ids[0]}", headers=bob).status_code == 404
     assert client.get("/history", headers=bob).json() == []
+
+
+def test_persistence(client, session_factory):
+    saved = client.post("/query", json={"question": "Is it saved?"}, headers=login(client)).json()
+    with session_factory() as new_session:
+        user_id = new_session.query(User).one().id
+        assert history_service.get_for_user(new_session, user_id, saved["id"]).question == "Is it saved?"
 
 
