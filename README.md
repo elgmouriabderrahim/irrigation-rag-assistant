@@ -125,3 +125,14 @@ Other questions to try: "When should I irrigate?", "What are the 4R's of irrigat
 
 One user has many queries. Users can only read their own.
 
+## Technical choices
+- **Extraction:** `pypdf`, simple and sufficient for text PDFs. It does not read text inside images.
+- **Cleaning:** Unicode normalisation, re-joining hyphenated words, removing control characters, extra spaces and empty pages.
+- **Chunking:** recursive splitting, 1000 characters with 150 overlap. It favours natural line and word boundaries, and the overlap keeps context across cuts. Chunking is done per page so each chunk has an exact page number.
+- **Metadata:** source file, page number, chunk index.
+- **Embeddings:** `multilingual-e5-small` is small, runs on CPU and supports French questions on English documents.
+- **Vector store:** ChromaDB with cosine distance, persisted in a Docker volume. Fixed chunk ids prevent duplicates.
+- **Top-K:** 4, a balance between enough context and noise.
+- **LLM:** Groq, temperature 0 for stable answers.
+- **Security:** bcrypt password hashing, expiring JWT.
+
