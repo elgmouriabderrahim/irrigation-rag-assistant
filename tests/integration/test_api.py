@@ -28,3 +28,13 @@ def test_protected_routes(client, db):
     assert client.get("/auth/me", headers=headers).status_code == 403
 
 
+def test_query_history_isolation_and_pagination(client):
+    alice, bob = login(client), login(client, "b@example.com")
+    ids = [client.post("/query", json={"question": f"question {i}"}, headers=alice).json()["id"] for i in range(3)]
+    page = client.get("/history?skip=1&limit=1", headers=alice).json()
+    assert [item["id"] for item in page] == [ids[1]]
+    assert client.get(f"/history/{ids[0]}", headers=alice).status_code == 200
+    assert client.get(f"/history/{ids[0]}", headers=bob).status_code == 404
+    assert client.get("/history", headers=bob).json() == []
+
+
