@@ -32,3 +32,17 @@ flowchart LR
 - [Small Acreage Irrigation Guide](https://extension.usu.edu/smallfarms/files/smallfarm-irr-guide.pdf)
 - [4R's of Irrigation Management](https://extension.usu.edu/crops/research/4rs-of-irrigation-management.pdf)
 
+## Project structure
+```
+app/
+  main.py          FastAPI application, creates the tables at startup
+  core/            settings, password hashing, JWT
+  db/              database session and models
+  schemas/         request and response validation
+  api/             dependencies and routes
+  services/        PDF, cleaning, chunking, embeddings, vector store, RAG, auth, history
+  prompts/         the central RAG prompt
+scripts/ingest.py  loads the PDFs into ChromaDB
+tests/             unit and integration tests
+```
+
