@@ -46,3 +46,46 @@ scripts/ingest.py  loads the PDFs into ChromaDB
 tests/             unit and integration tests
 ```
 
+## Installation
+
+Requirements: Git, Docker with Docker Compose, and a [Groq API key](https://console.groq.com).
+
+1. Create the environment file, then set `GROQ_API_KEY` and `JWT_SECRET` (generate one with `openssl rand -hex 32`):
+
+        cp .env.example .env
+
+2. Download the PDFs:
+
+        curl -L -o data/pdfs/smallfarm-irr-guide.pdf https://extension.usu.edu/smallfarms/files/smallfarm-irr-guide.pdf
+        curl -L -o data/pdfs/4rs-of-irrigation-management.pdf https://extension.usu.edu/crops/research/4rs-of-irrigation-management.pdf
+
+3. Start the three containers:
+
+        docker compose up --build -d
+
+4. Load the documents (the first run downloads the embedding model):
+
+        docker compose exec api python -m scripts.ingest
+
+5. Open the interactive documentation: http://localhost:8000/docs
+
+| Service | Address on your machine |
+|---|---|
+| API | localhost:8000 |
+| ChromaDB | localhost:8001 |
+| PostgreSQL | internal to Docker |
+
+## Configuration (`.env`)
+
+| Variable | Default | Role |
+|---|---|---|
+| `GROQ_API_KEY` | empty | Key for the LLM |
+| `JWT_SECRET` | placeholder | Signs the tokens, must be changed |
+| `JWT_EXPIRE_MINUTES` | 60 | Token lifetime |
+| `LLM_MODEL` | `openai/gpt-oss-20b` | Groq model |
+| `TOP_K` | 4 | Number of chunks retrieved |
+| `CHUNK_SIZE` / `CHUNK_OVERLAP` | 1000 / 150 | Chunking, in characters |
+| `EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` | E5 family model |
+
+After editing `.env`, run `docker compose up -d`. After changing chunking or the embedding model, clear the collection and ingest again. `docker compose down -v` does this, but it also deletes users and history.
+
