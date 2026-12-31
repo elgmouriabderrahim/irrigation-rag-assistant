@@ -1,3 +1,6 @@
+from app.db.models import User
+
+
 PASSWORD = "secret123"
 
 
@@ -14,5 +17,14 @@ def test_register_and_login(client):
     assert client.post("/auth/register", json=body).status_code == 409
     assert client.post("/auth/login", json={**body, "password": "wrongpass1"}).status_code == 401
     assert client.get("/auth/me", headers=login(client)).json()["email"] == body["email"]
+
+
+def test_protected_routes(client, db):
+    assert client.get("/history").status_code == 401
+    assert client.get("/auth/me", headers={"Authorization": "Bearer x"}).status_code == 401
+    headers = login(client)
+    db.query(User).update({"is_active": False})
+    db.commit()
+    assert client.get("/auth/me", headers=headers).status_code == 403
 
 
