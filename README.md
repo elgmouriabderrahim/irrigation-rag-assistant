@@ -136,3 +136,17 @@ One user has many queries. Users can only read their own.
 - **LLM:** Groq, temperature 0 for stable answers.
 - **Security:** bcrypt password hashing, expiring JWT.
 
+## Tests
+
+    python -m venv .venv
+    source .venv/bin/activate      # Windows Git Bash: source .venv/Scripts/activate
+    pip install -r requirements.txt
+    pytest
+
+The coverage report is shown in the terminal and written to `htmlcov/index.html`. The run fails below 80% coverage of `app/services`.
+
+- `tests/unit`: extraction, cleaning, chunking, metadata, embeddings configuration, Top-K, hashing, JWT.
+- `tests/integration`: registration, login, 401/403, `/query`, history isolation, pagination, persistence.
+
+Tests use SQLite, a fake embedding model and a fake LLM, so they need no API key or running container. They do not measure answer quality.
+
