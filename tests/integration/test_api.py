@@ -1,6 +1,5 @@
 from app.db.models import User
-from app.services import history_service
-
+from app.services import history_service, rag
 
 PASSWORD = "secret123"
 
@@ -46,3 +45,10 @@ def test_persistence(client, session_factory):
         assert history_service.get_for_user(new_session, user_id, saved["id"]).question == "Is it saved?"
 
 
+def test_query_failure_returns_503(client, monkeypatch):
+    def fail(question):
+        raise RuntimeError("LLM down")
+
+    monkeypatch.setattr(rag, "answer_question", fail)
+    response = client.post("/query", json={"question": "Hello?"}, headers=login(client))
+    assert response.status_code == 503
