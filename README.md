@@ -13,3 +13,22 @@ An assistant that helps farmers and agricultural advisers find irrigation recomm
 ## Stack
 Python 3.12, FastAPI, LangChain, ChromaDB, Sentence Transformers, Groq, PostgreSQL 16, SQLAlchemy, pytest, Docker.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Ingestion
+        P[PDF files] --> C[Extract and clean] --> K[Chunks and metadata] --> E[E5 embeddings] --> V[(ChromaDB)]
+    end
+    subgraph Query
+        U[User] -->|JWT| A[FastAPI] --> R[Top-K retriever]
+        V --> R
+        R --> Pr[Prompt] --> L[Groq LLM] --> A
+        A --> DB[(PostgreSQL)]
+    end
+```
+
+## Data sources
+- [Small Acreage Irrigation Guide](https://extension.usu.edu/smallfarms/files/smallfarm-irr-guide.pdf)
+- [4R's of Irrigation Management](https://extension.usu.edu/crops/research/4rs-of-irrigation-management.pdf)
+
