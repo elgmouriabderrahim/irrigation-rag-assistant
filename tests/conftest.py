@@ -1,4 +1,5 @@
 import pytest
+from langchain_core.embeddings import DeterministicFakeEmbedding
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -18,3 +19,6 @@ def db(session_factory):
         yield session
 
 
+@pytest.fixture
+def fake_embeddings():
+    return DeterministicFakeEmbedding(size=32)
