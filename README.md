@@ -89,3 +89,39 @@ Requirements: Git, Docker with Docker Compose, and a [Groq API key](https://cons
 
 After editing `.env`, run `docker compose up -d`. After changing chunking or the embedding model, clear the collection and ingest again. `docker compose down -v` does this, but it also deletes users and history.
 
+## API
+
+| Method | Route | Auth | Description |
+|---|---|---|---|
+| POST | `/auth/register` | No | Create an account (password: 8 to 72 characters) |
+| POST | `/auth/login` | No | Get a JWT |
+| GET | `/auth/me` | Yes | Current user |
+| POST | `/query` | Yes | Ask a question (3 to 1000 characters) |
+| GET | `/history?skip=0&limit=10` | Yes | Own history, newest first (limit up to 100) |
+| GET | `/history/{id}` | Yes | One question and answer |
+
+Errors: 401 missing or invalid token, 403 inactive user, 404 not found, 409 email already used, 422 invalid data, 503 assistant unavailable.
+
+### Example
+```bash
+curl -X POST localhost:8000/auth/register -H "Content-Type: application/json" \
+  -d '{"email":"farmer@example.com","password":"secret123"}'
+
+curl -X POST localhost:8000/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"farmer@example.com","password":"secret123"}'
+
+curl -X POST localhost:8000/query -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" -d '{"question":"How does drip irrigation save water?"}'
+```
+
+Other questions to try: "When should I irrigate?", "What are the 4R's of irrigation?", "Comment mesurer l'humidité du sol ?"
+
+## Database
+
+| Table | Columns |
+|---|---|
+| `users` | id, email (unique), hashed_password, is_active, created_at |
+| `queries` | id, user_id (foreign key to users), question, answer, created_at |
+
+One user has many queries. Users can only read their own.
+
