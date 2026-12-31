@@ -150,3 +150,16 @@ The coverage report is shown in the terminal and written to `htmlcov/index.html`
 
 Tests use SQLite, a fake embedding model and a fake LLM, so they need no API key or running container. They do not measure answer quality.
 
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `/query` returns 503 | Read `docker compose logs api`; check the Groq key, model and quota |
+| Assistant says it does not know | Run the ingestion, check both PDFs are in `data/pdfs/` |
+| Port already in use | Change the left-hand port in `docker-compose.yml` |
+| Code change not visible | `docker compose up --build -d` |
+
+## Limitations
+- Each question is independent; there is no conversation memory.
+- Tables are created at startup; there are no database migrations.
+- The database password in `docker-compose.yml` is for local development only.
